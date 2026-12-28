@@ -37,6 +37,13 @@ crates.io to be compatible with.
   `token` and `amount`. One builder per program instruction, typed account and
   event decoding with discriminator checks, the program's eighteen errors as a
   Rust enum, and integer-only conversion between base units and decimal text.
+- The `client` feature: an async `EscrowClient` over the builders. Reads
+  escrows by address, by buyer and escrow id, or by party with the filtering
+  done on the node; simulates before sending by default; takes a priority fee
+  and a compute limit as configuration; confirms with retries, and only retries
+  when the blockhash expired, which means the transaction was never committed;
+  and turns a program refusal back into an `EscrowErrorCode` rather than
+  handing over a nest of RPC error types.
 - The test suites: IDL conformance against every vendored IDL, and a LiteSVM
   lifecycle suite that runs each builder against the real compiled program.
 - `scripts/fetch-program.sh`, which downloads a program release's binary,
@@ -56,11 +63,17 @@ crates.io to be compatible with.
   agave 4.x refuses a v0 binary on a new deployment. That sets the floor for
   `litesvm` at 0.18, since 0.10 cannot load v3, and the floor for this repo's
   development toolchain at 1.97.1. Neither reaches a dependant: the library's
-  MSRV is 1.89 and CI builds it alone on that.
+  MSRV is 1.89 and CI builds it alone on that. The `client` feature does raise
+  the floor to 1.97.1, because the RPC stack tracks the validator's toolchain;
+  COMPATIBILITY.md has the table.
 
 ### Known gaps
 
 - Neither workflow has run yet. The release notification needs a secret on the
   program repo's side and a merged listener on this one.
-- The `client` and `webhook` features are declared and empty.
+- The `webhook` feature is declared and empty.
+- `EscrowClient` is covered by unit tests of its pure parts — the compute budget
+  instructions it prepends, and the error mapping, which is most of its value.
+  Its network paths are not covered by anything automated yet; that wants a
+  local validator in CI.
 - There is no CLI yet.

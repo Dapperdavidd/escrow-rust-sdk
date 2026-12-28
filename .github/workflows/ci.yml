@@ -86,6 +86,16 @@ jobs:
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
       - uses: Swatinem/rust-cache@v2
-      # The library only. The test crates pull in LiteSVM and the validator
-      # runtime, whose own MSRV is not this crate's promise to keep.
-      - run: cargo check -p escrow-sdk --all-features
+      # Default features of the library only, which is the MSRV this crate
+      # promises. Two things are deliberately outside it: the test crates,
+      # which link LiteSVM and the validator runtime, and the `client`
+      # feature, which pulls the RPC stack. Both need 1.97.1, and neither
+      # floor is this crate's to keep for a dependant who takes only the
+      # builders.
+      - run: cargo check -p escrow-sdk
+      # And the client feature on its own floor, so "it needs a newer
+      # compiler" stays a known quantity rather than a surprise.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.1"
+      - run: cargo check -p escrow-sdk --features client,webhook

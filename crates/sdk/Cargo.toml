@@ -18,7 +18,23 @@ default = []
 # An async RPC client over the builders. Off by default so the instruction
 # builders can be used from a wallet adapter, a keeper bot or another
 # program's test suite without taking a runtime.
-client = []
+client = [
+    "dep:bs58",
+    "dep:tokio",
+    "dep:solana-account",
+    "dep:solana-commitment-config",
+    "dep:solana-compute-budget-interface",
+    "dep:solana-hash",
+    "dep:solana-instruction-error",
+    "dep:solana-message",
+    "dep:solana-rpc-client",
+    "dep:solana-rpc-client-api",
+    "dep:solana-signature",
+    "dep:solana-signer",
+    "dep:solana-transaction",
+    "dep:solana-transaction-error",
+    "dep:solana-transaction-status-client-types",
+]
 # Signature checking for webhooks from the payments indexer.
 webhook = []
 
@@ -27,6 +43,22 @@ borsh = { workspace = true }
 solana-instruction = { workspace = true }
 solana-pubkey = { workspace = true }
 thiserror = { workspace = true }
+
+bs58 = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+solana-account = { workspace = true, optional = true }
+solana-commitment-config = { workspace = true, optional = true }
+solana-compute-budget-interface = { workspace = true, optional = true }
+solana-hash = { workspace = true, optional = true }
+solana-instruction-error = { workspace = true, optional = true }
+solana-message = { workspace = true, optional = true }
+solana-rpc-client = { workspace = true, optional = true }
+solana-rpc-client-api = { workspace = true, optional = true }
+solana-signature = { workspace = true, optional = true }
+solana-signer = { workspace = true, optional = true }
+solana-transaction = { workspace = true, optional = true }
+solana-transaction-error = { workspace = true, optional = true }
+solana-transaction-status-client-types = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde = { workspace = true }

@@ -212,6 +212,71 @@ impl Escrow {
         + 1                      // milestone_count
         + Milestone::LEN * MAX_MILESTONES;
 
+    /// Where `buyer` starts in the raw account data.
+    ///
+    /// These offsets exist so a client can ask an RPC node to filter escrows by
+    /// a party without downloading all of them: a `getProgramAccounts` memcmp
+    /// filter takes a byte offset and nothing else. They count from the start
+    /// of the account, discriminator included, which is what the RPC call
+    /// expects. [`Self::offsets_match_the_layout`] checks them against the
+    /// layout rather than leaving them as four numbers nobody can verify.
+    pub const BUYER_OFFSET: usize = 8 + 3;
+
+    /// Where `seller` starts in the raw account data.
+    pub const SELLER_OFFSET: usize = Self::BUYER_OFFSET + 32;
+
+    /// Where `arbiter` starts in the raw account data.
+    pub const ARBITER_OFFSET: usize = Self::SELLER_OFFSET + 32;
+
+    /// Where `mint` starts in the raw account data.
+    pub const MINT_OFFSET: usize = Self::ARBITER_OFFSET + 32;
+
+    /// Checks the offsets above against the layout, by writing an escrow out
+    /// and reading each address back from the offset this crate advertises.
+    ///
+    /// Public and not a test, because the offsets are only useful if they are
+    /// right and an application that pins its own filters may want to assert
+    /// the same thing.
+    pub fn offsets_match_the_layout() -> bool {
+        let escrow = Self {
+            version: ESCROW_VERSION,
+            bump: 0,
+            vault_bump: 0,
+            buyer: Pubkey::new_from_array([1; 32]),
+            seller: Pubkey::new_from_array([2; 32]),
+            arbiter: Pubkey::new_from_array([3; 32]),
+            mint: Pubkey::new_from_array([4; 32]),
+            escrow_id: 0,
+            total: 0,
+            released: 0,
+            refunded: 0,
+            deadline: 0,
+            review_window: 0,
+            created_at: 0,
+            status: EscrowStatus::Created,
+            milestone_count: 0,
+            milestones: [Milestone {
+                amount: 0,
+                released: 0,
+                refunded: 0,
+                state: MilestoneState::Pending,
+                evidence_hash: [0; 32],
+                delivered_at: 0,
+            }; MAX_MILESTONES],
+        };
+
+        let mut data = Self::DISCRIMINATOR.to_vec();
+        if borsh::to_writer(&mut data, &escrow).is_err() {
+            return false;
+        }
+
+        data.len() == Self::LEN
+            && data[Self::BUYER_OFFSET..][..32] == [1; 32]
+            && data[Self::SELLER_OFFSET..][..32] == [2; 32]
+            && data[Self::ARBITER_OFFSET..][..32] == [3; 32]
+            && data[Self::MINT_OFFSET..][..32] == [4; 32]
+    }
+
     /// Reads an escrow out of raw account data.
     ///
     /// Checks the discriminator before decoding, so a token account or a
@@ -367,5 +432,54 @@ impl Role {
 impl core::fmt::Display for Role {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(self.name())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_memcmp_offsets_are_where_the_addresses_are() {
+        assert!(Escrow::offsets_match_the_layout());
+        assert_eq!(Escrow::BUYER_OFFSET, 11);
+        assert_eq!(Escrow::SELLER_OFFSET, 43);
+        assert_eq!(Escrow::ARBITER_OFFSET, 75);
+        assert_eq!(Escrow::MINT_OFFSET, 107);
+    }
+
+    #[test]
+    fn decoding_refuses_someone_elses_account() {
+        let mut data = vec![0u8; Escrow::LEN];
+        data[..8].copy_from_slice(&[9; 8]);
+        assert!(matches!(
+            Escrow::decode(&data),
+            Err(Error::AccountDiscriminator {
+                expected: "Escrow",
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn decoding_refuses_a_layout_version_it_was_not_written_for() {
+        let mut data = Escrow::DISCRIMINATOR.to_vec();
+        data.resize(Escrow::LEN, 0);
+        // A zeroed body is version 0, which this SDK does not read.
+        assert!(matches!(
+            Escrow::decode(&data),
+            Err(Error::UnsupportedEscrowVersion {
+                found: 0,
+                supported: 1
+            })
+        ));
+    }
+
+    #[test]
+    fn decoding_refuses_something_too_short_to_be_an_escrow() {
+        assert!(matches!(
+            Escrow::decode(&[1, 2, 3]),
+            Err(Error::AccountTooShort { got: 3, .. })
+        ));
     }
 }

@@ -112,7 +112,8 @@ Two suites, because either on its own leaves a gap. Conformance proves this SDK 
 - **IDL conformance:** every instruction's discriminator, accounts by name and order with each one's signer and writable flags, and argument encoding; the `Escrow` and `Milestone` layouts field by field; both enums' variant order; every event's discriminator and layout; every error code and message. Against each vendored IDL.
 - **LiteSVM against the real program:** every builder run end to end against the compiled binary, with the result read back through the SDK's own decoder. The happy path, partial releases, claims after the review window, an arbiter's split, refunds after the deadline, both closes, and the negative paths.
 - **Unit tests:** PDA derivation against independently derived known answers, input validation, amount conversion, event decoding.
-- `#![deny(missing_docs)]`, `#![forbid(unsafe_code)]`, clippy and rustdoc with warnings denied, and an MSRV build in CI.
+- **Client tests:** the compute budget instructions it prepends and the error mapping it exists for. Its network paths want a local validator in CI and do not have one yet.
+- `#![deny(missing_docs)]`, `#![forbid(unsafe_code)]`, clippy and rustdoc with warnings denied, and MSRV builds in CI — 1.89 for the library, 1.97.1 with the `client` feature, which pulls the RPC stack.
 
 ```sh
 scripts/fetch-program.sh   # downloads the program binaries CI tests against

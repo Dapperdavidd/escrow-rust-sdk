@@ -72,9 +72,21 @@ boundary.
 
 ## Minimum supported Rust version
 
-1.89 for the library. Raising it is a minor version bump for this crate, and CI
-builds the library alone on it every run — alone, because the test crate's
-dependencies need 1.97.1 and their floor is not this crate's promise to keep.
+| What you take | MSRV |
+| --- | --- |
+| `escrow-sdk` with default features | 1.89 |
+| `escrow-sdk` with `client` | 1.97.1 |
+| Developing in this repo | 1.97.1 |
+
+The default-feature floor is the one this crate promises, and raising it is a
+minor version bump. The `client` feature is higher because an RPC client pulls
+the account-decoder and agave crates, which track the validator's toolchain; the
+same is true of the test crate, which links LiteSVM. Neither floor is imposed on
+a dependant who takes only the builders, which is the main reason the client is
+behind a feature at all.
+
+CI builds all three: the library alone on 1.89, the library with its optional
+features on 1.97.1, and everything on stable.
 
 ## Testing before the first release
 

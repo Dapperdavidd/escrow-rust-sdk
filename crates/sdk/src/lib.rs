@@ -56,6 +56,8 @@
 
 pub mod accounts;
 pub mod amount;
+#[cfg(feature = "client")]
+pub mod client;
 pub mod error;
 pub mod events;
 pub mod instructions;
@@ -67,6 +69,8 @@ pub mod token;
 mod test_support;
 
 pub use accounts::{Escrow, EscrowStatus, Milestone, MilestoneState};
+#[cfg(feature = "client")]
+pub use client::EscrowClient;
 pub use error::{Error, EscrowErrorCode, Result};
 pub use events::EscrowEvent;
 pub use instructions::InstructionBuilder;

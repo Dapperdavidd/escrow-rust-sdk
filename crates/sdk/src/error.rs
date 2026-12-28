@@ -333,6 +333,67 @@ pub enum Error {
         reason: &'static str,
     },
 
+    /// There is no account at that address.
+    ///
+    /// For an escrow this is the normal answer once a deal has been closed: the
+    /// program reclaims the rent, so a finished escrow is gone rather than
+    /// empty.
+    #[error("there is no account at {address}")]
+    AccountNotFound {
+        /// Where it was looked for.
+        address: solana_pubkey::Pubkey,
+    },
+
+    /// The program is not deployed on that cluster.
+    #[error("the escrow program is not deployed on {cluster}")]
+    NotDeployed {
+        /// The cluster asked for.
+        cluster: crate::program::Cluster,
+    },
+
+    /// The RPC node could not be reached, or answered with something other than
+    /// a program error.
+    #[error("the RPC node returned an error: {reason}")]
+    Rpc {
+        /// What it said.
+        reason: String,
+    },
+
+    /// Simulation refused the transaction before it was sent, for a reason
+    /// that is not one of the program's own errors.
+    #[error("the transaction would fail: {reason}")]
+    Simulation {
+        /// What the node said.
+        reason: String,
+        /// The program logs, which is where the reason usually is.
+        logs: Vec<String>,
+    },
+
+    /// The transaction could not be signed, which means the signer list does
+    /// not cover what the message requires.
+    #[error("could not sign the transaction: {reason}")]
+    Signing {
+        /// What went wrong.
+        reason: String,
+    },
+
+    /// The transaction's blockhash expired before it confirmed, which means it
+    /// was never committed and can safely be sent again.
+    #[error("the blockhash for {signature} expired before the transaction confirmed")]
+    BlockhashExpired {
+        /// The signature it was sent under.
+        signature: String,
+    },
+
+    /// The transaction was sent but never confirmed.
+    #[error("{signature} was not confirmed after {attempts} attempts")]
+    NotConfirmed {
+        /// The signature of the last attempt.
+        signature: String,
+        /// How many times it was sent.
+        attempts: u8,
+    },
+
     /// `--cluster` was given something that is not a cluster.
     #[error("{name:?} is not a known cluster; expected mainnet, devnet or localnet")]
     UnknownCluster {
