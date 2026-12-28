@@ -1,0 +1,10 @@
+# The toolchain this repo is developed and tested on.
+#
+# Pinned to 1.97.1 because the LiteSVM suite links the validator runtime, and
+# agave 4.3 requires it. That is a property of the test harness, not of the
+# library: `escrow-sdk` itself still builds on its stated MSRV, and CI proves
+# that on every run with a job that builds the library alone.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

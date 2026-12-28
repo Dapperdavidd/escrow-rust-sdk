@@ -15,7 +15,7 @@ runtime, and a test fails if the two disagree.
 
 | SDK version | Program versions | Notes |
 | --- | --- | --- |
-| _unreleased_ | _none yet_ | The program has no tagged release. The suite runs against a local `--arch v0` build in the meantime; see [Testing before the first release](#testing-before-the-first-release). |
+| _unreleased_ | _none yet_ | The program has no tagged release, though it is deployed to devnet at `HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`. The suite runs against a local build in the meantime; see [Testing before the first release](#testing-before-the-first-release). |
 
 ## How a new program release gets here
 
@@ -61,6 +61,10 @@ Solana versions are not in your dependency tree. What is:
 | `solana-instruction` | 4.x | The `Instruction` an SDK builder returns |
 | `borsh` | 1.x | Account, event and argument encoding |
 
+The test crate is a different matter: it links LiteSVM and through it the
+validator runtime, which needs a far newer compiler than the library does.
+`rust-toolchain.toml` pins that, and none of it reaches a dependant.
+
 `solana-instruction` 3.5 re-exports 4.0's types, so a caller on either sees the
 same `Instruction`. A caller on `solana-pubkey` 3.x does not: that is a
 different type to the compiler, and its bytes have to be converted at the
@@ -68,8 +72,9 @@ boundary.
 
 ## Minimum supported Rust version
 
-1.89, which is the toolchain the program is built with. Raising it is a minor
-version bump for this crate, and CI builds the library on it every run.
+1.89 for the library. Raising it is a minor version bump for this crate, and CI
+builds the library alone on it every run — alone, because the test crate's
+dependencies need 1.97.1 and their floor is not this crate's promise to keep.
 
 ## Testing before the first release
 
@@ -79,14 +84,31 @@ suite at it:
 
 ```sh
 # in the program repo
-anchor build --ignore-keys --arch v0 --tools-version v1.57
+anchor build --ignore-keys --arch v3 --tools-version v1.57
 
 # in this repo
 ESCROW_PROGRAM_SO=../escrow-program/target/deploy/escrow.so cargo test --workspace
 ```
 
-`--arch v0` is not optional. Anchor 1.2.2 defaults to SBPF v3 bytecode, which
-neither LiteSVM nor mainnet loads today; a v3 binary fails here as
-`Instruction(InvalidAccountData)` when LiteSVM tries to load it.
+### On SBPF versions
+
+Which bytecode the program is built as is not a detail this repo can ignore,
+because it decides whether the suite is testing the program that is deployed or
+a different build of the same source.
+
+- **The deployed program is SBPF v3.** Agave 4.x validates a new deployment
+  against the newest enabled SBPF version and refuses a v0 binary outright, with
+  `Detected sbpf_version required by the executable which are not enabled`, even
+  though those clusters still execute v0 programs deployed earlier. So v3 is not
+  a preference, it is the only thing that can be deployed today.
+- **LiteSVM 0.18 is the floor here.** 0.10 cannot load v3 and fails with
+  `Instruction(InvalidAccountData)`, which looks like a broken binary rather
+  than a version mismatch and costs an hour to diagnose. This repo pins 0.18.
+- **`--arch` has to be pinned either way.** Anchor 1.2.2 defaults to v3 and
+  1.0.2 defaulted to v0, so an unpinned build produces whichever bytecode the
+  installed Anchor happens to favour.
+
+The suites here run against a v3 binary whose length matches what
+`solana program show` reports for the deployed program.
 
 [program]: https://github.com/Dapperdavidd/escrow-program

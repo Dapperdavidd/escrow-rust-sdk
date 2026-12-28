@@ -50,6 +50,14 @@ crates.io to be compatible with.
 - A workflow that listens for the program repo's release notification, vendors
   it, runs the suite against the new binary and opens a pull request.
 
+### Notes
+
+- The LiteSVM suite runs against SBPF v3 bytecode, which is what is deployed:
+  agave 4.x refuses a v0 binary on a new deployment. That sets the floor for
+  `litesvm` at 0.18, since 0.10 cannot load v3, and the floor for this repo's
+  development toolchain at 1.97.1. Neither reaches a dependant: the library's
+  MSRV is 1.89 and CI builds it alone on that.
+
 ### Known gaps
 
 - Neither workflow has run yet. The release notification needs a secret on the

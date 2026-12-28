@@ -119,7 +119,7 @@ scripts/fetch-program.sh   # downloads the program binaries CI tests against
 cargo test --workspace --all-features
 ```
 
-Before the program's first tagged release there is nothing to fetch; build it yourself and point the suite at it with `ESCROW_PROGRAM_SO`. See [`COMPATIBILITY.md`](COMPATIBILITY.md#testing-before-the-first-release) — and note that `--arch v0` is not optional.
+Before the program's first tagged release there is nothing to fetch; build it yourself and point the suite at it with `ESCROW_PROGRAM_SO`. See [`COMPATIBILITY.md`](COMPATIBILITY.md#testing-before-the-first-release) — the program is deployed as SBPF v3, and testing against anything else is testing a different build.
 
 ## Repo layout
 
