@@ -1,0 +1,38 @@
+[package]
+name = "escrow-sdk-tests"
+description = "IDL conformance and LiteSVM suites for the escrow SDK"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "escrow_sdk_tests"
+path = "src/lib.rs"
+
+# This crate is nothing but tests, so what would normally be dev-dependencies
+# are ordinary ones: the harness in src/ needs them too.
+[dependencies]
+escrow-sdk = { workspace = true }
+borsh = { workspace = true }
+litesvm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+solana-account = { workspace = true }
+solana-clock = { workspace = true }
+solana-instruction = { workspace = true }
+solana-instruction-error = { workspace = true }
+solana-keypair = { workspace = true }
+solana-message = { workspace = true }
+solana-pubkey = { workspace = true }
+solana-signer = { workspace = true }
+solana-transaction = { workspace = true }
+solana-transaction-error = { workspace = true }
+
+# LiteSVM's TransactionResult carries the whole transaction's logs in its error
+# variant, which is what makes a failing test readable, and is not a type this
+# crate can shrink.
+[lints.clippy]
+result_large_err = "allow"
