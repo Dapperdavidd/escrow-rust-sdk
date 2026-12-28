@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this SDK are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## What counts as a breaking change
+
+This crate's public surface is its Rust API: the instruction builders and their
+fields, the account and event types, `EscrowErrorCode`, `Error`, and the
+addresses in `pda`. Anything a dependant would have to edit their code for is a
+breaking change.
+
+Two kinds of change look harmless and are not:
+
+- **Adding a field to a builder struct.** The fields are public and a caller may
+  construct one with a struct literal, so a new field breaks that literal unless
+  the caller wrote `..Default::default()`. Minor-version at best, and it is
+  called out here when it happens.
+- **Dropping a program version** from `SUPPORTED_PROGRAM_VERSIONS`. Nothing
+  stops compiling, but an application that was talking to that program is no
+  longer covered by anything this repo tests.
+
+Not breaking: documentation, internal helpers, test changes, a new program
+version added to the supported list, and a new variant on an enum marked
+`#[non_exhaustive]`.
+
+## [Unreleased]
+
+Nothing is published yet. The program has no tagged release either, so there is
+no deployed program to be compatible with and no version of this crate on
+crates.io to be compatible with.
+
+### Added
+
+- The library: `pda`, `instructions`, `accounts`, `events`, `error`, `program`,
+  `token` and `amount`. One builder per program instruction, typed account and
+  event decoding with discriminator checks, the program's eighteen errors as a
+  Rust enum, and integer-only conversion between base units and decimal text.
+- The test suites: IDL conformance against every vendored IDL, and a LiteSVM
+  lifecycle suite that runs each builder against the real compiled program.
+- `scripts/fetch-program.sh`, which downloads a program release's binary,
+  verifies its published checksum, and checks the released IDL against the copy
+  vendored in `idl/`.
+- `scripts/vendor-idl.py`, which vendors a new program release's IDL and keeps
+  `SUPPORTED_PROGRAM_VERSIONS` in step with it.
+- CI: format, clippy and docs with warnings denied, the suite against the
+  fetched program binaries, each optional feature built on its own, and an MSRV
+  build of the library.
+- A workflow that listens for the program repo's release notification, vendors
+  it, runs the suite against the new binary and opens a pull request.
+
+### Known gaps
+
+- Neither workflow has run yet. The release notification needs a secret on the
+  program repo's side and a merged listener on this one.
+- The `client` and `webhook` features are declared and empty.
+- There is no CLI yet.

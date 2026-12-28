@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # A warning that is not an error is a warning nobody fixes.
+  RUSTFLAGS: -D warnings
+  RUSTDOCFLAGS: -D warnings
+
+jobs:
+  lint:
+    name: Format, lint and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features
+
+      # The library denies missing docs, so this catches a new public item that
+      # arrived without a sentence explaining it, and a doc link that rotted.
+      - run: cargo doc --no-deps -p escrow-sdk --all-features
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # The LiteSVM suite runs against the real compiled program, which is a
+      # build output of the program repo rather than something committed here.
+      - name: Fetch the program binaries
+        env:
+          GH_TOKEN: ${{ secrets.PROGRAM_READ_TOKEN || github.token }}
+        run: scripts/fetch-program.sh
+
+      - run: cargo test --workspace --all-features
+
+      # Default features are what a dependant gets, so they are built and
+      # tested on their own as well as with everything turned on.
+      - run: cargo test -p escrow-sdk --no-default-features
+
+  features:
+    name: Feature combinations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # Optional features that are only ever built together stop compiling
+      # alone without anyone noticing.
+      - run: cargo check -p escrow-sdk --no-default-features
+      - run: cargo check -p escrow-sdk --no-default-features --features client
+      - run: cargo check -p escrow-sdk --no-default-features --features webhook
+      - run: cargo check -p escrow-sdk --all-features
+
+  msrv:
+    name: Minimum supported Rust version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the MSRV from the manifest
+        id: msrv
+        run: |
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/p' Cargo.toml \
+            | sed -n 's/^rust-version = "\(.*\)"/\1/p' | head -1)"
+          [ -n "$version" ] || { echo "::error::no rust-version in Cargo.toml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+      - uses: Swatinem/rust-cache@v2
+      # The library only. The test crates pull in LiteSVM and the validator
+      # runtime, whose own MSRV is not this crate's promise to keep.
+      - run: cargo check -p escrow-sdk --all-features

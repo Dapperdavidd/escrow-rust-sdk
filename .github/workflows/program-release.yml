@@ -1,0 +1,106 @@
+name: Program release
+
+# The program repo tells this one when it publishes a release. This workflow
+# vendors the new IDL, fetches the new binary and runs the whole suite against
+# it, then opens a pull request. Nothing is claimed as supported until that pull
+# request is green and merged, which is what the compatibility table in
+# COMPATIBILITY.md means.
+
+on:
+  repository_dispatch:
+    types: [escrow-program-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The program release tag, such as v0.2.0
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  CARGO_TERM_COLOR: always
+  PROGRAM_REPO: Dapperdavidd/escrow-program
+  TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+
+jobs:
+  vendor:
+    name: Vendor ${{ github.event.client_payload.tag || inputs.tag }} and test against it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Download the release
+        env:
+          GH_TOKEN: ${{ secrets.PROGRAM_READ_TOKEN || github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download "$TAG" \
+            --repo "$PROGRAM_REPO" \
+            --pattern 'escrow.json' \
+            --pattern 'escrow.so' \
+            --pattern 'checksums.txt' \
+            --dir "$RUNNER_TEMP/release"
+
+      # The program repo publishes the hash in its release notes and in
+      # checksums.txt, and the dispatch carries it too. All three have to agree
+      # before anything here is built against that binary.
+      - name: Check the binary against every hash that was published
+        run: |
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check --ignore-missing checksums.txt
+          dispatched="${{ github.event.client_payload.so_sha256 }}"
+          if [ -n "$dispatched" ]; then
+            actual="$(sha256sum escrow.so | cut -d' ' -f1)"
+            if [ "$dispatched" != "$actual" ]; then
+              echo "::error::the dispatch says $dispatched but the asset hashes to $actual"
+              exit 1
+            fi
+            echo "dispatch hash matches the asset"
+          fi
+
+      - name: Vendor the IDL and the version list
+        run: python3 -I scripts/vendor-idl.py --idl "$RUNNER_TEMP/release/escrow.json"
+
+      - name: Put the binary where the suite looks for it
+        run: |
+          version="${TAG#v}"
+          mkdir -p programs
+          install -m 644 "$RUNNER_TEMP/release/escrow.so" "programs/escrow-$version.so"
+
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --workspace --all-features
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${TAG#v}"
+          branch="vendor-program-$version"
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "::notice::$TAG was already vendored; nothing to open a pull request for."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add idl crates/sdk/src/program.rs
+          git commit -m "Vendor the escrow program $TAG
+
+          The IDL snapshot and SUPPORTED_PROGRAM_VERSIONS, with the whole suite
+          run against the binary from ${{ github.event.client_payload.release_url || format('{0}/releases/tag/{1}', env.PROGRAM_REPO, env.TAG) }}.
+
+          COMPATIBILITY.md still needs its row filled in by hand."
+          git push --set-upstream origin "$branch" --force-with-lease
+
+          gh pr create \
+            --title "Vendor the escrow program $TAG" \
+            --body "The conformance and LiteSVM suites passed against the \`$TAG\` binary. Fill in the row in \`COMPATIBILITY.md\` before merging." \
+            --head "$branch" \
+            --base main
