@@ -126,6 +126,19 @@ impl DealFile {
 mod tests {
     use super::*;
 
+    /// The example in `examples/deal.toml` is the first thing a reader copies,
+    /// so it has to be a deal the CLI would actually accept. It once was not:
+    /// the comment block explained `deadline_days` and never set it, which
+    /// `read` rejects and no test noticed.
+    #[test]
+    fn the_shipped_example_is_a_valid_deal() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/deal.toml");
+        let deal = DealFile::read(&path).expect("examples/deal.toml should parse and validate");
+        assert_eq!(deal.milestones.len(), 3);
+        assert_eq!(deal.deadline(1_000).unwrap(), 1_000 + 30 * 86_400);
+        assert_eq!(deal.review_window_seconds().unwrap(), 7 * 86_400);
+    }
+
     const EXAMPLE: &str = r#"
         seller = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
         arbiter = "GsbwXfJraMomNxBcjYLcG3mxkBUiyWXAB32fGbSMQRdW"

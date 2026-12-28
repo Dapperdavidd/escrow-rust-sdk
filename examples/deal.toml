@@ -40,3 +40,4 @@ review_window_days = 7
 # fixed, for instance:
 #
 #   deadline_unix = 1900000000   # date -j -f '%Y-%m-%d' 2030-03-17 +%s
+deadline_days = 30

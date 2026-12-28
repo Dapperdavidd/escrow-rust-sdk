@@ -66,6 +66,13 @@ crates.io to be compatible with.
 
 ### Notes
 
+- One deal has been taken through the deployed devnet program with the CLI —
+  create, fund, three deliveries, two releases, a dispute, an arbiter's split
+  and the close — with every event decoded out of the transaction the CLI had
+  just sent and the final balances reconciled against `show`. The signatures
+  are in the README. The three time-gated instructions (`claim_after_review`,
+  `cancel_unfunded`, `refund_expired`) are exercised in LiteSVM only; devnet
+  has no clock to warp.
 - The LiteSVM suite runs against SBPF v3 bytecode, which is what is deployed:
   agave 4.x refuses a v0 binary on a new deployment. That sets the floor for
   `litesvm` at 0.18, since 0.10 cannot load v3, and the floor for this repo's
@@ -86,4 +93,3 @@ crates.io to be compatible with.
 - `watch` polls rather than subscribing. A websocket subscription drops
   silently and the gap is invisible; polling signatures `until` the last one
   seen cannot miss anything. It is still a poll.
-- Nothing has been run against devnet end to end yet.

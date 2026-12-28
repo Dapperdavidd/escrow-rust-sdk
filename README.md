@@ -138,6 +138,45 @@ cargo test --workspace --all-features
 
 Before the program's first tagged release there is nothing to fetch; build it yourself and point the suite at it with `ESCROW_PROGRAM_SO`. See [`COMPATIBILITY.md`](COMPATIBILITY.md#testing-before-the-first-release) — the program is deployed as SBPF v3, and testing against anything else is testing a different build.
 
+## On devnet
+
+The suites run against the compiled program; this is the same code against the
+*deployed* one. One deal, taken from `create` to `close` with the CLI, on the
+program at
+[`HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`](https://explorer.solana.com/address/HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb?cluster=devnet).
+
+Three milestones of 7,500 / 10,000 / 7,500 of a six-decimal test mint, a
+seven-day review window, and a deliberate detour: the second milestone was
+disputed and split rather than released, so the run covers the arbiter's path
+and not only the happy one.
+
+| # | Command | Signer | Event |
+|---|---|---|---|
+| 1 | `create --file deal.toml` | buyer | [`EscrowCreated`](https://explorer.solana.com/tx/28q4WisR6bCnv8ykMNW4PQoatKGp3iutfW7CwBgF8brRDPqBRRQxTYGKsuiavETzwdeRN4pjF5P95cLk2BNHX8Kp?cluster=devnet) |
+| 2 | `fund` | buyer | [`EscrowFunded`](https://explorer.solana.com/tx/35rRFDERqjNSDuXzzHwgQBC7WiwV2TRqomhTgnLyVjSDhpsgKRYZKNewyS15GTeNeqb4ys6wpp8DRNm5VdYgMvtJ?cluster=devnet) |
+| 3 | `deliver --index 0 --evidence-file …` | seller | [`DeliveryMarked`](https://explorer.solana.com/tx/2DcGRagBNAxC4tGZx4EQr8bAw4kGQYjbYKc73DJAAjVjLVbirqvifn9iAH1jzWvTHnJGa5Ngwm2LPsRCxzSBai1W?cluster=devnet) |
+| 4 | `release --index 0` | buyer | [`MilestoneReleased`](https://explorer.solana.com/tx/4sJkfAXvsbyjrhGRFTj81YMcBT4ikbsWmZ8XJaVweDshBTZsi2iwZEnoiQJFRacBk326VJdXD2SQMVcFosKGTjdw?cluster=devnet) |
+| 5 | `deliver --index 1 --evidence-file …` | seller | [`DeliveryMarked`](https://explorer.solana.com/tx/5NAtoFvwepo8V92PDo8d5JQM9C8Ew47wnFsgrih2R4vxYseARKiB19bvafSuEmTPxbQ4P7DxEKEQTGTx6rHMmFUE?cluster=devnet) |
+| 6 | `dispute --index 1` | buyer | [`DisputeOpened`](https://explorer.solana.com/tx/4q3iyUXAfsbt6tTXVj7qQ8XB6kFwHAfiEXxMxfJEtmqDejyuUEqZTqpcuSiuE1mjL44ZQEMJRTjs19FZ85rWtoHA?cluster=devnet) |
+| 7 | `resolve --index 1 --seller-amount 6000` | arbiter | [`DisputeResolved`](https://explorer.solana.com/tx/3zWt4s9qizcE4PfY3qLTzh8qsUcem6VnJ4AxjjhQM7wBjo6PK7xyfXWydgr4GzdqcE9i2nK1LesNpHT9KP9zG7yM?cluster=devnet) |
+| 8 | `deliver --index 2 --evidence-file …` | seller | [`DeliveryMarked`](https://explorer.solana.com/tx/5ZV1tbSpeMgnF9quLQsRRtmKKNv38FF9aK4MBkRwbD1HjBjZJQmTwqdnbS1cZ4NJhz61VBUeJ7Cp8CGXWPHRBnxg?cluster=devnet) |
+| 9 | `release --index 2` | buyer | [`MilestoneReleased`](https://explorer.solana.com/tx/5jLsiyiTB2AC2ZGdqqWGuYABv2j622qQ7siRK9Lt1yWpBSqggtMrPiEvjQvCXNZ2iwyZJFjtbQFKpbQtFhKoG5zR?cluster=devnet) |
+| 10 | `close` | buyer | [`EscrowClosed`](https://explorer.solana.com/tx/41BvKdBwSoAwEcZRsUSDnwSs9bgeGYLMgadxuF6EQB8CNSihToLuiCym9yMQLKbjK3yuCGMJ8qKijWee2dq7m9mu?cluster=devnet) |
+
+Every event in that column was decoded by `events.rs` out of the transaction the
+CLI had just sent, from the inner instruction the program's `emit_cpi!` writes —
+the names above are what the CLI printed, not what the explorer says.
+
+The escrow was at
+[`697TTnsMFsHnRD5A6JGwURUx6WUpjQmEaLN8Kqh8r2bu`](https://explorer.solana.com/address/697TTnsMFsHnRD5A6JGwURUx6WUpjQmEaLN8Kqh8r2bu?cluster=devnet),
+derived from the buyer and escrow id 1, and its vault at
+[`9Zx8jJbApp2KutaWdgxkYa8n7UbbxyxWxhuPnoHNZdV3`](https://explorer.solana.com/address/9Zx8jJbApp2KutaWdgxkYa8n7UbbxyxWxhuPnoHNZdV3?cluster=devnet).
+Both addresses came from `pda::EscrowAddresses::derive` — the CLI never asked the
+chain where to look. After step 9 `show` read back 21,000 released, 4,000
+refunded, nothing locked; the token accounts agreed, the buyer down 21,000 of the
+25,000 committed and the seller up by exactly that. Step 10 closed the escrow and
+the vault, which is why `show` on that address now reports no account.
+
 ## Repo layout
 
 ```text
@@ -156,8 +195,11 @@ CHANGELOG.md
 ## Roadmap
 
 - [x] **M1. Builders and decoding:** `pda`, `instructions`, `accounts`, `error`, `program`; IDL conformance and LiteSVM suite passing
-- [ ] **M2. Events and client:** event decoding done; async client with simulation, priority fees and confirmation
-- [ ] **M3. CLI:** every command working on devnet, snapshot tests
+- [x] **M2. Events and client:** event decoding done; async client with simulation, priority fees and confirmation
+- [x] **M3. CLI:** every command built and snapshot-tested; a full deal taken
+      through devnet, dispute included. The three time-gated commands
+      (`claim`, `cancel`, `refund`) are covered in LiteSVM only, since devnet
+      has no clock to warp
 - [ ] **M4. Publish:** docs, runnable examples, compatibility table, crates published to crates.io
 - [ ] **M5. Indexer link:** `webhook` module with an example backend handler
 
