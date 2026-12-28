@@ -1,0 +1,41 @@
+[workspace]
+members = ["crates/sdk"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# Held back deliberately: this is the toolchain the program is built with, and
+# an SDK that needs a newer compiler than the program it talks to is an awkward
+# thing to put in somebody's dependency tree. CI builds on it as well as stable.
+rust-version = "1.89"
+license = "Apache-2.0"
+repository = "https://github.com/Dapperdavidd/escrow-rust-sdk"
+
+[workspace.dependencies]
+escrow-sdk = { path = "crates/sdk", version = "0.1.0" }
+
+# The SDK talks to the chain through the small single-purpose Solana crates
+# rather than `solana-sdk`, which pulls in the whole validator-side world. A
+# caller who already depends on `solana-sdk` gets these for free, and one who
+# does not is not made to take it.
+# `curve25519` is what makes `find_program_address` available; `borsh` is what
+# lets a `Pubkey` sit inside a derived borsh struct, which every account and
+# event in this crate needs.
+solana-instruction = "4.0"
+solana-pubkey = { version = "4.4", features = ["borsh", "curve25519"] }
+
+borsh = { version = "1.8", features = ["derive"] }
+thiserror = "2"
+
+# Test-only.
+litesvm = "0.10"
+solana-account = "3.4"
+solana-keypair = "3.1"
+solana-message = "3.1"
+solana-signer = "3.0"
+solana-transaction = "3.1"
+spl-associated-token-account-client = "3.0"
+spl-token = "8.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

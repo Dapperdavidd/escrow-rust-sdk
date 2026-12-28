@@ -1,0 +1,33 @@
+[package]
+name = "escrow-sdk"
+description = "Instruction builders, PDAs, account and event decoding for the Solana milestone escrow program"
+keywords = ["solana", "escrow", "anchor", "sdk"]
+categories = ["api-bindings", "cryptography::cryptocurrencies"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "escrow_sdk"
+
+[features]
+default = []
+# An async RPC client over the builders. Off by default so the instruction
+# builders can be used from a wallet adapter, a keeper bot or another
+# program's test suite without taking a runtime.
+client = []
+# Signature checking for webhooks from the payments indexer.
+webhook = []
+
+[dependencies]
+borsh = { workspace = true }
+solana-instruction = { workspace = true }
+solana-pubkey = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

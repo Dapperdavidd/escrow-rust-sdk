@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Program binaries are fetched from the program repo's releases, never
+# committed: they are build outputs of another repo and are large.
+/programs/*.so
+/programs/*.txt
