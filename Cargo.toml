@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sdk", "tests"]
+members = ["crates/sdk", "crates/cli", "tests"]
 resolver = "2"
 
 [workspace.package]
@@ -36,6 +36,8 @@ thiserror = "2"
 # instruction builders are useful to a wallet adapter or a test suite that
 # wants none of that.
 bs58 = "0.5"
+# Only the timer: the client sleeps between confirmation polls and wants
+# nothing else. The binary brings its own runtime.
 tokio = { version = "1", default-features = false, features = ["time"] }
 solana-account = "4.3"
 solana-commitment-config = "3.1"
@@ -49,6 +51,13 @@ solana-signer = "3.0"
 solana-transaction = "4.2"
 solana-transaction-error = "3.4"
 solana-transaction-status-client-types = "4.3"
+
+# The CLI.
+anyhow = "1"
+clap = { version = "4.5", features = ["derive", "env"] }
+comfy-table = "7"
+sha2 = "0.10"
+toml = "0.9"
 
 # Test-only. LiteSVM 0.18 is the floor: the program is deployed as SBPF v3
 # bytecode and 0.10 refuses to load it with InvalidAccountData.

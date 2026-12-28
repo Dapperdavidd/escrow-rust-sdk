@@ -342,6 +342,34 @@ impl EscrowClient {
             })
     }
 
+    /// How many decimal places a mint has.
+    ///
+    /// An escrow records the mint but not its decimals, so anything printing a
+    /// human-readable amount has to ask. The byte is at a fixed offset in both
+    /// the classic and the Token-2022 mint layout, which share a 82-byte base.
+    pub async fn mint_decimals(&self, mint: &Pubkey) -> Result<u8> {
+        const DECIMALS_OFFSET: usize = 44;
+
+        let response = self
+            .rpc
+            .get_account_with_commitment(mint, self.config.commitment)
+            .await
+            .map_err(client_error)?;
+        let account = response
+            .value
+            .ok_or(Error::AccountNotFound { address: *mint })?;
+
+        account
+            .data
+            .get(DECIMALS_OFFSET)
+            .copied()
+            .ok_or(Error::AccountTooShort {
+                what: "a mint",
+                expected: DECIMALS_OFFSET + 1,
+                got: account.data.len(),
+            })
+    }
+
     /// Simulates an instruction without sending it.
     pub async fn simulate<B: InstructionBuilder>(
         &self,

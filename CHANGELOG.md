@@ -44,6 +44,13 @@ crates.io to be compatible with.
   when the blockhash expired, which means the transaction was never committed;
   and turns a program refusal back into an `EscrowErrorCode` rather than
   handing over a nest of RPC error types.
+- The CLI (`escrow`): every instruction the program has, plus `show` and
+  `watch`. Every command but `create` resolves which escrow you mean, fetches
+  it, and fills in the parties, the mint and its precision from the account, so
+  a release is three flags rather than a line of addresses. `create` also takes
+  a TOML deal file; `deliver` hashes a local document with SHA-256; `release`
+  defaults to whatever is still owed on the milestone; `--json` on anything
+  prints a shape this crate pins with a snapshot test.
 - The test suites: IDL conformance against every vendored IDL, and a LiteSVM
   lifecycle suite that runs each builder against the real compiled program.
 - `scripts/fetch-program.sh`, which downloads a program release's binary,
@@ -76,4 +83,7 @@ crates.io to be compatible with.
   instructions it prepends, and the error mapping, which is most of its value.
   Its network paths are not covered by anything automated yet; that wants a
   local validator in CI.
-- There is no CLI yet.
+- `watch` polls rather than subscribing. A websocket subscription drops
+  silently and the gap is invisible; polling signatures `until` the last one
+  seen cannot miss anything. It is still a poll.
+- Nothing has been run against devnet end to end yet.

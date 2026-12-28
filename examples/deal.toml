@@ -1,0 +1,42 @@
+# A deal, as `escrow create --file examples/deal.toml` takes it.
+#
+# Three milestones, two counterparties and a deadline is more than fits
+# comfortably on a command line, and a deal is the sort of thing both sides want
+# to read before it is signed.
+#
+# The buyer is whoever signs, so they are not named here.
+
+# Who gets paid.
+seller = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
+
+# Who rules on a dispute. Must be a third wallet: a buyer who is also the
+# arbiter can rule on their own dispute, and the program refuses it.
+arbiter = "GsbwXfJraMomNxBcjYLcG3mxkBUiyWXAB32fGbSMQRdW"
+
+# The mint the deal settles in. This one is devnet USDC.
+mint = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+
+# The buyer's name for this deal. One buyer can run several at once, each with
+# its own id; reusing an id whose escrow is still open fails on chain.
+escrow_id = 42
+
+# What the buyer commits to each milestone, in order, as decimal amounts.
+# Converted with the mint's own precision rather than through a float, and
+# refused outright if it carries more decimal places than the mint has.
+#
+# 7.5k on signing, 10k when the goods ship, 7.5k on arrival.
+milestones = ["7500", "10000", "7500"]
+
+# Days the buyer has to answer a delivery before the seller may claim it. The
+# buyer can still release part of it or raise a dispute during that window, and
+# a dispute closes the claim path for that milestone.
+review_window_days = 7
+
+# Days until undelivered milestones can be refunded to the buyer.
+#
+# Relative on purpose: a deal file is written before it is signed, and "thirty
+# days" is what the parties agreed rather than a calendar date that drifts while
+# the file is being reviewed. Use `deadline_unix` when the date is genuinely
+# fixed, for instance:
+#
+#   deadline_unix = 1900000000   # date -j -f '%Y-%m-%d' 2030-03-17 +%s

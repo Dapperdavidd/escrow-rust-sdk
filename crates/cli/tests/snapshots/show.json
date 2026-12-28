@@ -1,0 +1,106 @@
+{
+  "address": "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN",
+  "vault": "2psVT5UMFotUhaAeRrawt9YQYAWkCXnJw9jYY8PPXdwM",
+  "version": 1,
+  "status": "Funded",
+  "buyer": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+  "seller": "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR",
+  "arbiter": "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8",
+  "mint": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+  "decimals": 6,
+  "escrow_id": 42,
+  "total": {
+    "decimal": "25000",
+    "base_units": 25000000000
+  },
+  "released": {
+    "decimal": "11500",
+    "base_units": 11500000000
+  },
+  "refunded": {
+    "decimal": "0",
+    "base_units": 0
+  },
+  "locked": {
+    "decimal": "13500",
+    "base_units": 13500000000
+  },
+  "deadline": 1900000000,
+  "review_window_seconds": 604800,
+  "created_at": 1800000000,
+  "complete": false,
+  "milestones": [
+    {
+      "index": 0,
+      "amount": {
+        "decimal": "7500",
+        "base_units": 7500000000
+      },
+      "released": {
+        "decimal": "7500",
+        "base_units": 7500000000
+      },
+      "refunded": {
+        "decimal": "0",
+        "base_units": 0
+      },
+      "remaining": {
+        "decimal": "0",
+        "base_units": 0
+      },
+      "state": "Released",
+      "terminal": true,
+      "evidence_hash": "abababababababababababababababababababababababababababababababab",
+      "delivered_at": 1700000000,
+      "claimable_at": null
+    },
+    {
+      "index": 1,
+      "amount": {
+        "decimal": "10000",
+        "base_units": 10000000000
+      },
+      "released": {
+        "decimal": "4000",
+        "base_units": 4000000000
+      },
+      "refunded": {
+        "decimal": "0",
+        "base_units": 0
+      },
+      "remaining": {
+        "decimal": "6000",
+        "base_units": 6000000000
+      },
+      "state": "Delivered",
+      "terminal": false,
+      "evidence_hash": "abababababababababababababababababababababababababababababababab",
+      "delivered_at": 1700000000,
+      "claimable_at": 1700604800
+    },
+    {
+      "index": 2,
+      "amount": {
+        "decimal": "7500",
+        "base_units": 7500000000
+      },
+      "released": {
+        "decimal": "0",
+        "base_units": 0
+      },
+      "refunded": {
+        "decimal": "0",
+        "base_units": 0
+      },
+      "remaining": {
+        "decimal": "7500",
+        "base_units": 7500000000
+      },
+      "state": "Pending",
+      "terminal": false,
+      "evidence_hash": null,
+      "delivered_at": null,
+      "claimable_at": null
+    }
+  ]
+}

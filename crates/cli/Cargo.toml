@@ -1,0 +1,34 @@
+[package]
+name = "escrow-cli"
+description = "Command line interface for the Solana milestone escrow program"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "escrow"
+path = "src/main.rs"
+
+[dependencies]
+escrow-sdk = { workspace = true, features = ["client"] }
+
+anyhow = { workspace = true }
+clap = { workspace = true }
+comfy-table = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+toml = { workspace = true }
+
+solana-keypair = { workspace = true }
+solana-rpc-client = { workspace = true }
+solana-rpc-client-api = { workspace = true }
+solana-pubkey = { workspace = true }
+solana-signature = { workspace = true }
+solana-signer = { workspace = true }
+# Declared here rather than taken from the workspace, because the library
+# wants only tokio's timer and the binary needs a runtime to drive it.
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

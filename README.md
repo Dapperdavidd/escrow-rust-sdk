@@ -85,6 +85,7 @@ let ix = Release {
 | --- | --- |
 | `create` | Create an escrow from flags or a TOML deal file |
 | `fund` | Fund it from the buyer's token account |
+| `cancel` | Back out of a deal that was never funded, reclaiming the rent |
 | `deliver` | Mark a milestone delivered; hashes a local evidence file and submits the hash |
 | `release` | Release a milestone in full, or `--amount` for a partial release |
 | `claim` | Seller claims a delivered milestone after the review window |
@@ -94,7 +95,22 @@ let ix = Release {
 | `show` | Print the escrow and each milestone as a table |
 | `watch` | Stream the escrow's events as they happen |
 
-Global flags: `--cluster`, `--keypair`, `--program-id`, `--json`.
+Global flags: `--cluster`, `--rpc-url`, `--keypair`, `--program-id`, `--priority-fee`, `--json`. Each also reads an `ESCROW_*` environment variable.
+
+Every command but `create` resolves which escrow you mean, fetches it, and fills in the rest from the account — the parties, the mint and its precision are all on chain already:
+
+```sh
+escrow create --file examples/deal.toml
+escrow fund --escrow-id 42
+escrow deliver --escrow-id 42 --index 0 --evidence-file invoice.pdf   # as the seller
+escrow release --escrow-id 42 --index 0                               # the whole milestone
+escrow release --escrow-id 42 --index 1 --amount 6000                 # or part of it
+escrow show --escrow-id 42 --json | jq '.milestones[].remaining'
+```
+
+So a release is three flags rather than a line of addresses copied between terminals. The seller and the arbiter pass `--buyer` as well, since the escrow's address is derived from the buyer and the id; `--escrow <address>` works instead for all of them.
+
+Amounts are decimal and converted at the mint's own precision. `--amount` on `release` defaults to everything still owed on the milestone, so paying one off does not mean counting base units by hand.
 
 ## Compatibility with the program
 
