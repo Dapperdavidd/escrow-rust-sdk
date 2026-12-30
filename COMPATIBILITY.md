@@ -75,12 +75,15 @@ boundary.
 | What you take | MSRV |
 | --- | --- |
 | `escrow-sdk` with default features | 1.89 |
+| `escrow-sdk` with `webhook` | 1.89 |
 | `escrow-sdk` with `client` | 1.97.1 |
 | Developing in this repo | 1.97.1 |
 
 The default-feature floor is the one this crate promises, and raising it is a
-minor version bump. The `client` feature is higher because an RPC client pulls
-the account-decoder and agave crates, which track the validator's toolchain; the
+minor version bump. `webhook` does not move it: it adds `hmac` and `sha2`,
+which are pure Rust and older than the floor. The `client` feature is higher
+because an RPC client pulls the account-decoder and agave crates, which track
+the validator's toolchain; the
 same is true of the test crate, which links LiteSVM. Neither floor is imposed on
 a dependant who takes only the builders, which is the main reason the client is
 behind a feature at all.

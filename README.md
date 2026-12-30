@@ -26,7 +26,7 @@ The SDK does not depend on the program's source. It works from the program's pub
 | `token` | default | The token program addresses an escrow deals with |
 | `amount` | default | Base units to and from decimal text, with integer arithmetic throughout |
 | `client` | `client` | Async client: fetch escrows, send instructions with simulation, priority fees, retries and confirmation |
-| `webhook` | `webhook` | Verifies signed webhooks from the [payments indexer](https://github.com/Dapperdavidd/solana-payments-indexer) (HMAC-SHA256 with timestamp tolerance) |
+| `webhook` | `webhook` | Verifies signed webhooks from the [payments indexer](https://github.com/Dapperdavidd/solana-payments-indexer): HMAC-SHA256 over `"<t>.<body>"`, constant-time, with a replay window. Adds a hash and nothing else — no runtime, no JSON parser, same 1.89 floor as the library |
 
 ## Example
 
@@ -201,7 +201,7 @@ CHANGELOG.md
       (`claim`, `cancel`, `refund`) are covered in LiteSVM only, since devnet
       has no clock to warp
 - [ ] **M4. Publish:** docs, runnable examples, compatibility table, crates published to crates.io
-- [ ] **M5. Indexer link:** `webhook` module with an example backend handler
+- [x] **M5. Indexer link:** `webhook` module verifying the indexer's HMAC signatures, with a runnable example handler
 
 ## Built with
 

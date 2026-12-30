@@ -70,6 +70,11 @@ jobs:
       - run: cargo check -p escrow-sdk --no-default-features --features webhook
       - run: cargo check -p escrow-sdk --all-features
 
+      # The example is a documented artefact: it is what the webhook docs point
+      # a reader at, and it asserts its own expected outcomes, so running it is
+      # a test. `cargo check` on the library alone would not compile it.
+      - run: cargo run -p escrow-sdk --features webhook --example webhook
+
   msrv:
     name: Minimum supported Rust version
     runs-on: ubuntu-latest

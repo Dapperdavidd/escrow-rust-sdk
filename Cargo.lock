@@ -1428,8 +1428,10 @@ version = "0.1.0"
 dependencies = [
  "borsh",
  "bs58",
+ "hmac 0.12.1",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "solana-account",
  "solana-commitment-config",
  "solana-compute-budget-interface",

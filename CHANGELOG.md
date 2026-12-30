@@ -51,6 +51,17 @@ crates.io to be compatible with.
   a TOML deal file; `deliver` hashes a local document with SHA-256; `release`
   defaults to whatever is still owed on the milestone; `--json` on anything
   prints a shape this crate pins with a snapshot test.
+- The `webhook` feature: verification of the signed webhooks the [payments
+  indexer](https://github.com/Dapperdavidd/solana-payments-indexer) sends —
+  HMAC-SHA256 over `"<t>.<raw body>"`, compared in constant time, with a replay
+  window and errors that distinguish a forgery from a stale delivery from a
+  drifted clock. Several `v1` values verify so a secret can be rotated without
+  dropping deliveries, and an unknown scheme alongside `v1` is ignored so an
+  additive change at the sender is not an outage here. It takes a hash and
+  nothing else: no runtime, no RPC stack, no JSON parser, and the same 1.89
+  floor as the library. `crates/sdk/examples/webhook.rs` is a runnable handler
+  showing the three things verification does not cover — capturing the raw body,
+  deduping on the event id, and answering so the sender knows whether to retry.
 - The test suites: IDL conformance against every vendored IDL, and a LiteSVM
   lifecycle suite that runs each builder against the real compiled program.
 - `scripts/fetch-program.sh`, which downloads a program release's binary,
@@ -85,7 +96,6 @@ crates.io to be compatible with.
 
 - Neither workflow has run yet. The release notification needs a secret on the
   program repo's side and a merged listener on this one.
-- The `webhook` feature is declared and empty.
 - `EscrowClient` is covered by unit tests of its pure parts — the compute budget
   instructions it prepends, and the error mapping, which is most of its value.
   Its network paths are not covered by anything automated yet; that wants a

@@ -64,6 +64,8 @@ pub mod instructions;
 pub mod pda;
 pub mod program;
 pub mod token;
+#[cfg(feature = "webhook")]
+pub mod webhook;
 
 #[cfg(test)]
 mod test_support;

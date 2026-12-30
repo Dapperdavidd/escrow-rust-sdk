@@ -35,14 +35,19 @@ client = [
     "dep:solana-transaction-error",
     "dep:solana-transaction-status-client-types",
 ]
-# Signature checking for webhooks from the payments indexer.
-webhook = []
+# Signature checking for webhooks from the payments indexer. Pulls a hash and
+# nothing else: no runtime, no RPC stack, no JSON parser. A backend that only
+# needs to authenticate a delivery takes this and not `client`.
+webhook = ["dep:hmac", "dep:sha2"]
 
 [dependencies]
 borsh = { workspace = true }
 solana-instruction = { workspace = true }
 solana-pubkey = { workspace = true }
 thiserror = { workspace = true }
+
+hmac = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
 
 bs58 = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
@@ -63,3 +68,12 @@ solana-transaction-status-client-types = { workspace = true, optional = true }
 [dev-dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+# For the webhook example, which signs its own deliveries so it has something
+# to verify, and parses the body after verifying it — which is what a real
+# handler does. Nothing in the library parses JSON.
+hmac = { workspace = true }
+sha2 = { workspace = true }
+
+[[example]]
+name = "webhook"
+required-features = ["webhook"]
