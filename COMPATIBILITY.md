@@ -15,7 +15,7 @@ runtime, and a test fails if the two disagree.
 
 | SDK version | Program versions | Notes |
 | --- | --- | --- |
-| _unreleased_ | _none yet_ | The program has no tagged release, though it is deployed to devnet at `HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`. The suite runs against a local build in the meantime; see [Testing before the first release](#testing-before-the-first-release). |
+| _unreleased_ | 0.1.0 | The program's first tagged release, deployed to devnet at `HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`. Its `escrow.so` has sha256 `7a07c9b7deb3d7668a6105ef9be48371f860300e8c60133118e1c9be0aa088a8` and the IDL published with it is byte-identical to `idl/escrow-0.1.0.json`. Read [On reproducibility](#on-reproducibility) before treating that binary as the deployed bytecode. |
 
 ## How a new program release gets here
 
@@ -120,7 +120,45 @@ a different build of the same source.
   1.0.2 defaulted to v0, so an unpinned build produces whichever bytecode the
   installed Anchor happens to favour.
 
-The suites here run against a v3 binary whose length matches what
-`solana program show` reports for the deployed program.
+### On reproducibility
+
+The suite runs against a v3 binary built from the released source, which is not
+the same statement as "the bytecode on devnet", and the difference is worth
+being precise about.
+
+The program's build is pinned about as hard as a build can be — Anchor 1.2.2,
+Solana 4.4.2, `--arch v3`, `--tools-version v1.57`, a committed `Cargo.lock`,
+and `codegen-units = 1` with `lto = "fat"` in the release profile. It still is
+not bit-reproducible across host platforms:
+
+| | bytes | sha256 |
+| --- | --- | --- |
+| deployed on devnet | 311,376 | `75084685…` |
+| built locally (arm64 macOS) | 311,376 | `75084685…` |
+| `escrow.so` in release v0.1.0 (x86-64 Linux) | 310,760 | `7a07c9b7…` |
+
+`.rodata` is identical in both builds, so this is not embedded build paths —
+`.text` itself differs by 616 bytes. The platform-tools toolchain is pinned by
+version but shipped as a per-host build, and the two hosts' compilers lay out
+code slightly differently. Nothing in Anchor's build makes that deterministic.
+
+What follows from it, in order of what matters:
+
+- **The release binary behaves the same.** The whole suite passes against it,
+  and against the local build, and the IDL both produce is byte-identical. For
+  what this SDK tests — discriminators, account order, layouts, error codes,
+  the lifecycle — the two are interchangeable, which is why the table above
+  claims 0.1.0 support on the strength of a run against the release asset.
+- **It is not proof about the deployed bytecode.** Running the suite against a
+  release asset proves this SDK agrees with that build of the program. The
+  bytecode actually serving requests on devnet is verified separately, by
+  dumping it with `solana program dump` and comparing it against the local
+  build it was deployed from — which matches exactly, as above.
+- **Anyone who needs the deployed bytecode should dump it.** The release asset
+  is the right thing to test against and the wrong thing to diff against chain.
+
+A verifiable-build service would close this properly, by making the source the
+thing that is attested rather than any one machine's output of it. The program
+repo lists that as an open gap.
 
 [program]: https://github.com/Dapperdavidd/escrow-program

@@ -114,7 +114,7 @@ Amounts are decimal and converted at the mint's own precision. `--amount` on `re
 
 ## Compatibility with the program
 
-Every SDK release names the program versions it supports, and CI proves it: the whole suite runs against the binary from each of those releases.
+Every SDK release names the program versions it supports, and CI proves it: the whole suite runs against the binary published with each of those releases, not against a mock and not against a build of the source made here.
 
 - The program repo publishes the IDL, the `.so` and program IDs on every release, then notifies this repo.
 - This repo opens a pull request that vendors the new IDL, downloads the new binary and runs the full test suite against it. Nothing merges unless it passes.
@@ -136,7 +136,7 @@ scripts/fetch-program.sh   # downloads the program binaries CI tests against
 cargo test --workspace --all-features
 ```
 
-Before the program's first tagged release there is nothing to fetch; build it yourself and point the suite at it with `ESCROW_PROGRAM_SO`. See [`COMPATIBILITY.md`](COMPATIBILITY.md#testing-before-the-first-release) — the program is deployed as SBPF v3, and testing against anything else is testing a different build.
+The program's first release, `v0.1.0`, is what the suite currently fetches; `ESCROW_PROGRAM_SO` points it at a local build instead. The program is deployed as SBPF v3, and testing against v0 bytecode is testing a different build — but a release asset is not bit-identical to the bytecode on devnet either, because the build is not reproducible across host platforms. [`COMPATIBILITY.md`](COMPATIBILITY.md#on-reproducibility) has the hashes and what does and does not follow from them.
 
 ## On devnet
 
