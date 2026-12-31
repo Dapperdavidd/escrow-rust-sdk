@@ -1,12 +1,19 @@
 [package]
 name = "milestone-escrow-cli"
 description = "Command line interface for the Solana milestone escrow program"
+keywords = ["solana", "escrow", "cli", "payments", "anchor"]
+categories = ["command-line-utilities", "cryptography::cryptocurrencies"]
+readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
+# Not the workspace's 1.89. The CLI takes the library's `client` feature, which
+# pulls the RPC stack and through it the agave crates, and those track the
+# validator's toolchain. Inheriting 1.89 here would publish a floor that does
+# not build: `cargo install` on 1.89 fails in solana-vote, not in this crate,
+# which is a confusing place for a user to land.
+rust-version = "1.97.1"
 license.workspace = true
 repository.workspace = true
-publish = false
 
 [[bin]]
 name = "escrow"
