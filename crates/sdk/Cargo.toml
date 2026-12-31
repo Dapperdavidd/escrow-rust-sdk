@@ -10,6 +10,15 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# docs.rs builds default features only, which hid `client` and `webhook`
+# entirely from the 0.1.0 documentation — two of the three things anybody comes
+# to this crate for. `docsrs` turns on the feature badges below, so a reader can
+# see which feature gates what rather than wondering why an item will not
+# resolve.
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [lib]
 name = "milestone_escrow"
 

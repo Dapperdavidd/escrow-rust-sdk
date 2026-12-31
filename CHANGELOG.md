@@ -27,7 +27,14 @@ version added to the supported list, and a new variant on an enum marked
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- docs.rs now documents the whole crate. It builds default features only, so
+  the 0.1.0 documentation was missing `client` and `webhook` entirely — two of
+  the three reasons to take this crate, invisible to anyone reading the docs
+  rather than the source. `all-features` is set, and each gated item carries a
+  badge naming the feature it needs. This cannot be backfilled into 0.1.0: the
+  metadata is read from the published manifest, so it takes a release.
 
 ## [0.1.0] - 2026-12-31
 

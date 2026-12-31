@@ -50,6 +50,7 @@
 //!
 //! [program]: https://github.com/Dapperdavidd/escrow-program
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![deny(missing_docs)]
 #![deny(rustdoc::broken_intra_doc_links)]
 #![forbid(unsafe_code)]
@@ -57,6 +58,7 @@
 pub mod accounts;
 pub mod amount;
 #[cfg(feature = "client")]
+#[cfg_attr(docsrs, doc(cfg(feature = "client")))]
 pub mod client;
 pub mod error;
 pub mod events;
@@ -65,6 +67,7 @@ pub mod pda;
 pub mod program;
 pub mod token;
 #[cfg(feature = "webhook")]
+#[cfg_attr(docsrs, doc(cfg(feature = "webhook")))]
 pub mod webhook;
 
 #[cfg(test)]
@@ -72,6 +75,7 @@ mod test_support;
 
 pub use accounts::{Escrow, EscrowStatus, Milestone, MilestoneState};
 #[cfg(feature = "client")]
+#[cfg_attr(docsrs, doc(cfg(feature = "client")))]
 pub use client::EscrowClient;
 pub use error::{Error, EscrowErrorCode, Result};
 pub use events::EscrowEvent;
