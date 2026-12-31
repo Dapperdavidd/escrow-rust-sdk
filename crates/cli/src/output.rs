@@ -12,8 +12,8 @@
 //! bug gets into a script.
 
 use comfy_table::{presets, Attribute, Cell, ContentArrangement, Table};
-use escrow_sdk::accounts::Escrow;
-use escrow_sdk::{amount, EscrowEvent};
+use milestone_escrow::accounts::Escrow;
+use milestone_escrow::{amount, EscrowEvent};
 use serde::Serialize;
 use solana_pubkey::Pubkey;
 use solana_signature::Signature;
@@ -144,7 +144,7 @@ impl EscrowView {
 
         Ok(Self {
             address: address.to_string(),
-            vault: escrow_sdk::pda::vault_address(address).0.to_string(),
+            vault: milestone_escrow::pda::vault_address(address).0.to_string(),
             version: escrow.version,
             status: escrow.status.to_string(),
             buyer: escrow.buyer.to_string(),
@@ -329,8 +329,8 @@ fn header(text: &str) -> Cell {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use escrow_sdk::accounts::{Milestone, MilestoneState};
-    use escrow_sdk::{EscrowStatus, MAX_MILESTONES};
+    use milestone_escrow::accounts::{Milestone, MilestoneState};
+    use milestone_escrow::{EscrowStatus, MAX_MILESTONES};
 
     /// A pubkey whose bytes are all `seed`, so the JSON below is stable and the
     /// fields are told apart by eye.

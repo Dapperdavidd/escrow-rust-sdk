@@ -1,5 +1,5 @@
 [package]
-name = "escrow-sdk-tests"
+name = "milestone-escrow-tests"
 description = "IDL conformance and LiteSVM suites for the escrow SDK"
 version.workspace = true
 edition.workspace = true
@@ -9,13 +9,13 @@ repository.workspace = true
 publish = false
 
 [lib]
-name = "escrow_sdk_tests"
+name = "milestone_escrow_tests"
 path = "src/lib.rs"
 
 # This crate is nothing but tests, so what would normally be dev-dependencies
 # are ordinary ones: the harness in src/ needs them too.
 [dependencies]
-escrow-sdk = { workspace = true }
+milestone-escrow = { workspace = true }
 borsh = { workspace = true }
 litesvm = { workspace = true }
 serde = { workspace = true }

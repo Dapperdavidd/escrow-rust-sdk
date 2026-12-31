@@ -6,13 +6,13 @@
 //! afterwards is read back through the SDK's own decoder. A builder whose
 //! documentation promises something the program does not do fails here.
 
-use escrow_sdk::accounts::{MilestoneState, Role};
-use escrow_sdk::instructions::{
+use milestone_escrow::accounts::{MilestoneState, Role};
+use milestone_escrow::instructions::{
     CancelUnfunded, ClaimAfterReview, CloseEscrow, CreateEscrow, Fund, MarkDelivered, OpenDispute,
     RefundExpired, Release, ResolveDispute,
 };
-use escrow_sdk::{pda, Escrow, EscrowErrorCode, EscrowEvent, EscrowStatus};
-use escrow_sdk_tests::world::{assert_error, describe, events, usdc, World};
+use milestone_escrow::{pda, Escrow, EscrowErrorCode, EscrowEvent, EscrowStatus};
+use milestone_escrow_tests::world::{assert_error, describe, events, usdc, World};
 use solana_pubkey::Pubkey;
 use solana_signer::Signer;
 
@@ -200,7 +200,7 @@ fn create_writes_the_escrow_the_sdk_expects() {
     let deal = Deal::created();
     let escrow = deal.state();
 
-    assert_eq!(escrow.version, escrow_sdk::program::ESCROW_VERSION);
+    assert_eq!(escrow.version, milestone_escrow::program::ESCROW_VERSION);
     assert_eq!(escrow.status, EscrowStatus::Created);
     assert_eq!(escrow.buyer, deal.world.buyer.pubkey());
     assert_eq!(escrow.seller, deal.world.seller.pubkey());
@@ -240,7 +240,7 @@ fn create_writes_the_escrow_the_sdk_expects() {
         .get_account(&deal.escrow)
         .expect("the escrow");
     assert_eq!(account.data.len(), Escrow::LEN);
-    assert_eq!(account.owner, escrow_sdk::PROGRAM_ID);
+    assert_eq!(account.owner, milestone_escrow::PROGRAM_ID);
 }
 
 #[test]

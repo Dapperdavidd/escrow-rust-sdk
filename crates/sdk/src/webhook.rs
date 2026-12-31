@@ -32,10 +32,10 @@
 //! delivery is at least once and every event carries a stable `id`, so a
 //! handler has to remember which ids it has processed.
 //! `crates/sdk/examples/webhook.rs` shows both of those around this module;
-//! run it with `cargo run -p escrow-sdk --features webhook --example webhook`.
+//! run it with `cargo run -p milestone-escrow --features webhook --example webhook`.
 //!
 //! ```
-//! use escrow_sdk::webhook::Verifier;
+//! use milestone_escrow::webhook::Verifier;
 //!
 //! let verifier = Verifier::new(b"whsec_the_merchant_secret".to_vec());
 //! let body = br#"{"id":"evt_1","type":"payment.confirmed"}"#;

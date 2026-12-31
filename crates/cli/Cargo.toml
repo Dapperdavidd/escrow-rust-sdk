@@ -1,5 +1,5 @@
 [package]
-name = "escrow-cli"
+name = "milestone-escrow-cli"
 description = "Command line interface for the Solana milestone escrow program"
 version.workspace = true
 edition.workspace = true
@@ -13,7 +13,7 @@ name = "escrow"
 path = "src/main.rs"
 
 [dependencies]
-escrow-sdk = { workspace = true, features = ["client"] }
+milestone-escrow = { workspace = true, features = ["client"] }
 
 anyhow = { workspace = true }
 clap = { workspace = true }

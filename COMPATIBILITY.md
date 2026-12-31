@@ -10,7 +10,7 @@ every version in the table below, the whole suite — IDL conformance and the
 LiteSVM lifecycle tests — ran against the binary from that program release, not
 against a build of the program's source and not against a mock.
 
-`escrow_sdk::program::SUPPORTED_PROGRAM_VERSIONS` holds the same list at
+`milestone_escrow::program::SUPPORTED_PROGRAM_VERSIONS` holds the same list at
 runtime, and a test fails if the two disagree.
 
 | SDK version | Program versions | Notes |
@@ -74,9 +74,9 @@ boundary.
 
 | What you take | MSRV |
 | --- | --- |
-| `escrow-sdk` with default features | 1.89 |
-| `escrow-sdk` with `webhook` | 1.89 |
-| `escrow-sdk` with `client` | 1.97.1 |
+| `milestone-escrow` with default features | 1.89 |
+| `milestone-escrow` with `webhook` | 1.89 |
+| `milestone-escrow` with `client` | 1.97.1 |
 | Developing in this repo | 1.97.1 |
 
 The default-feature floor is the one this crate promises, and raising it is a

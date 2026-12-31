@@ -19,10 +19,10 @@
 //!   sifted locally.
 //!
 //! ```no_run
-//! use escrow_sdk::client::EscrowClient;
-//! use escrow_sdk::instructions::Release;
-//! use escrow_sdk::Cluster;
-//! # async fn example(buyer: &dyn solana_signer::Signer, seller: solana_pubkey::Pubkey, mint: solana_pubkey::Pubkey) -> escrow_sdk::Result<()> {
+//! use milestone_escrow::client::EscrowClient;
+//! use milestone_escrow::instructions::Release;
+//! use milestone_escrow::Cluster;
+//! # async fn example(buyer: &dyn solana_signer::Signer, seller: solana_pubkey::Pubkey, mint: solana_pubkey::Pubkey) -> milestone_escrow::Result<()> {
 //! let client = EscrowClient::for_cluster(Cluster::Devnet)?;
 //!
 //! let escrow = client.fetch_deal(&buyer.pubkey(), 42).await?;

@@ -20,9 +20,9 @@
 //!   `Err` here, before a fee is paid.
 //!
 //! ```
-//! use escrow_sdk::instructions::{InstructionBuilder, Release};
+//! use milestone_escrow::instructions::{InstructionBuilder, Release};
 //! # use solana_pubkey::Pubkey;
-//! # fn main() -> escrow_sdk::Result<()> {
+//! # fn main() -> milestone_escrow::Result<()> {
 //! # let (buyer, seller, mint) = (Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
 //! let ix = Release {
 //!     buyer,

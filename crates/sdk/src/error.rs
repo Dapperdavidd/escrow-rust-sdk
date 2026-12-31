@@ -28,7 +28,7 @@ pub const ERROR_CODE_OFFSET: u32 = 6000;
 /// authors wrote rather than one invented by the client.
 ///
 /// ```
-/// use escrow_sdk::EscrowErrorCode;
+/// use milestone_escrow::EscrowErrorCode;
 ///
 /// let code = EscrowErrorCode::from_code(6009).unwrap();
 /// assert_eq!(code, EscrowErrorCode::AmountExceedsRemaining);

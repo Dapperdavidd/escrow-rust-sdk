@@ -19,12 +19,12 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
-use escrow_sdk::client::{EscrowClient, SendConfig};
-use escrow_sdk::instructions::{
+use milestone_escrow::client::{EscrowClient, SendConfig};
+use milestone_escrow::instructions::{
     CancelUnfunded, ClaimAfterReview, CloseEscrow, CreateEscrow, Fund, InstructionBuilder,
     MarkDelivered, OpenDispute, RefundExpired, Release, ResolveDispute,
 };
-use escrow_sdk::{amount, pda, Cluster, Escrow, EscrowEvent};
+use milestone_escrow::{amount, pda, Cluster, Escrow, EscrowEvent};
 use output::{EscrowView, Format, SentView};
 use solana_pubkey::Pubkey;
 use solana_signature::Signature;
@@ -443,7 +443,7 @@ async fn token_program_of(client: &EscrowClient, escrow: &Escrow) -> Result<Pubk
         .with_context(|| format!("fetching the mint {}", escrow.mint))?;
 
     anyhow::ensure!(
-        escrow_sdk::token::is_token_program(&account.owner),
+        milestone_escrow::token::is_token_program(&account.owner),
         "the mint {} is owned by {}, which is not a token program this SDK builds for",
         escrow.mint,
         account.owner
@@ -502,7 +502,7 @@ async fn create(
     let milestones = milestone_text
         .iter()
         .map(|text| amount::parse(text, decimals))
-        .collect::<escrow_sdk::Result<Vec<u64>>>()?;
+        .collect::<milestone_escrow::Result<Vec<u64>>>()?;
 
     let builder = CreateEscrow {
         buyer: signer.pubkey(),
@@ -516,7 +516,7 @@ async fn create(
         token_program: {
             let account = client.rpc().get_account(&mint).await?;
             anyhow::ensure!(
-                escrow_sdk::token::is_token_program(&account.owner),
+                milestone_escrow::token::is_token_program(&account.owner),
                 "the mint {mint} is owned by {}, which is not a token program this SDK \
                  builds for",
                 account.owner

@@ -1,9 +1,9 @@
 [package]
-name = "escrow-sdk"
+name = "milestone-escrow"
 description = "Instruction builders, PDAs, account and event decoding for the Solana milestone escrow program"
 keywords = ["solana", "escrow", "anchor", "sdk"]
 categories = ["api-bindings", "cryptography::cryptocurrencies"]
-readme = "README.md"
+readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ license.workspace = true
 repository.workspace = true
 
 [lib]
-name = "escrow_sdk"
+name = "milestone_escrow"
 
 [features]
 default = []

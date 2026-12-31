@@ -1,12 +1,12 @@
 //! A backend handler for the payments indexer's webhooks.
 //!
-//! `escrow_sdk::webhook` answers one question — did this request really come
+//! `milestone_escrow::webhook` answers one question — did this request really come
 //! from the indexer — and a real handler has to do three more things around it.
 //! This is the whole shape, with a scripted sequence of deliveries run through
 //! it so you can see what each decision looks like:
 //!
 //! ```sh
-//! cargo run -p escrow-sdk --features webhook --example webhook
+//! cargo run -p milestone-escrow --features webhook --example webhook
 //! ```
 //!
 //! The four things, in the order they matter:
@@ -35,7 +35,7 @@
 //!     body: Bytes,              // Bytes, not Json<T>: the raw bytes are the point
 //! ) -> StatusCode {
 //!     let signature = headers
-//!         .get(escrow_sdk::webhook::SIGNATURE_HEADER)
+//!         .get(milestone_escrow::webhook::SIGNATURE_HEADER)
 //!         .and_then(|value| value.to_str().ok())
 //!         .unwrap_or_default();
 //!     state.handle(signature, &body)
@@ -44,7 +44,7 @@
 
 use std::collections::HashSet;
 
-use escrow_sdk::webhook::{Verified, Verifier, WebhookError};
+use milestone_escrow::webhook::{Verified, Verifier, WebhookError};
 
 /// What the handler tells the indexer.
 #[derive(Debug, PartialEq, Eq)]
@@ -131,7 +131,7 @@ impl Handler {
             "invoice.partially_paid" => println!("    → record a part payment"),
             "payment.unmatched" => println!("    → queue for manual matching"),
             // An escrow event forwarded from the program this SDK targets. The
-            // payload is the same event `escrow_sdk::events` decodes on chain.
+            // payload is the same event `milestone_escrow::events` decodes on chain.
             "escrow.event" => {
                 let name = event
                     .pointer("/data/name")

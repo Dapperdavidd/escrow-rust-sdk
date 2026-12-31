@@ -4,7 +4,7 @@
 //! tests here read them rather than trusting the constants in this crate. Unit
 //! tests use them for properties that belong to one module, such as a
 //! discriminator; the exhaustive account-by-account cross-check lives in the
-//! `escrow-sdk-tests` crate, which runs it against every supported version.
+//! `milestone-escrow-tests` crate, which runs it against every supported version.
 
 use std::fs;
 use std::path::PathBuf;

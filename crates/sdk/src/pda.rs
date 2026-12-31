@@ -77,7 +77,7 @@ pub fn event_authority_address_for_program(program_id: &Pubkey) -> (Pubkey, u8) 
 /// Both of an escrow's addresses in one call, which is what most callers want.
 ///
 /// ```
-/// use escrow_sdk::pda;
+/// use milestone_escrow::pda;
 /// # use solana_pubkey::Pubkey;
 /// let buyer = Pubkey::new_unique();
 /// let addresses = pda::EscrowAddresses::derive(&buyer, 42);

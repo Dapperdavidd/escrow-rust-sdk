@@ -10,15 +10,15 @@
 //! The suite runs against every vendored IDL, because supporting several
 //! program versions means agreeing with several program versions.
 
-use escrow_sdk::instructions::{
+use milestone_escrow::instructions::{
     CancelUnfunded, ClaimAfterReview, CloseEscrow, CreateEscrow, Fund, InstructionBuilder,
     MarkDelivered, OpenDispute, RefundExpired, Release, ResolveDispute,
 };
-use escrow_sdk::pda;
-use escrow_sdk::program::SYSTEM_PROGRAM_ID;
-use escrow_sdk::token::TOKEN_PROGRAM_ID;
-use escrow_sdk_tests::encoded::Encoded;
-use escrow_sdk_tests::idl::Idl;
+use milestone_escrow::pda;
+use milestone_escrow::program::SYSTEM_PROGRAM_ID;
+use milestone_escrow::token::TOKEN_PROGRAM_ID;
+use milestone_escrow_tests::encoded::Encoded;
+use milestone_escrow_tests::idl::Idl;
 use solana_instruction::Instruction;
 use solana_pubkey::Pubkey;
 
@@ -76,7 +76,7 @@ fn assert_accounts(
 
     let mut expected = expected.to_vec();
     expected.push(("event_authority", fixture.event_authority));
-    expected.push(("program", escrow_sdk::PROGRAM_ID));
+    expected.push(("program", milestone_escrow::PROGRAM_ID));
 
     let expected_names: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
     assert_eq!(
@@ -548,7 +548,7 @@ fn the_sdk_covers_every_instruction_in_the_idl() {
 #[test]
 fn the_program_id_matches_every_idl() {
     for idl in Idl::all() {
-        assert_eq!(idl.address, escrow_sdk::PROGRAM_ID.to_string());
+        assert_eq!(idl.address, milestone_escrow::PROGRAM_ID.to_string());
     }
 }
 
@@ -561,7 +561,7 @@ fn the_supported_versions_are_the_vendored_ones() {
         .collect();
     assert_eq!(
         vendored,
-        escrow_sdk::program::SUPPORTED_PROGRAM_VERSIONS,
+        milestone_escrow::program::SUPPORTED_PROGRAM_VERSIONS,
         "SUPPORTED_PROGRAM_VERSIONS and the files in idl/ disagree"
     );
 

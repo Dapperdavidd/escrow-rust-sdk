@@ -9,11 +9,11 @@
 //! So decoding starts from an inner instruction's data, not from a log line:
 //!
 //! ```
-//! use escrow_sdk::events::{Event, EscrowEvent};
-//! # fn main() -> escrow_sdk::Result<()> {
+//! use milestone_escrow::events::{Event, EscrowEvent};
+//! # fn main() -> milestone_escrow::Result<()> {
 //! # let inner_instruction_data: &[u8] = &{
-//! #     let mut data = escrow_sdk::events::EVENT_CPI_TAG.to_vec();
-//! #     data.extend_from_slice(&escrow_sdk::events::EscrowFunded::DISCRIMINATOR);
+//! #     let mut data = milestone_escrow::events::EVENT_CPI_TAG.to_vec();
+//! #     data.extend_from_slice(&milestone_escrow::events::EscrowFunded::DISCRIMINATOR);
 //! #     data.extend_from_slice(&[7u8; 32]);
 //! #     data.extend_from_slice(&25_000_000_000u64.to_le_bytes());
 //! #     data

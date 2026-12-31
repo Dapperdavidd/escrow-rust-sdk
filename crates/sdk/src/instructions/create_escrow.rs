@@ -15,9 +15,9 @@ use crate::token::TOKEN_PROGRAM_ID;
 /// the two accounts, which comes back on [`CancelUnfunded`] or [`CloseEscrow`].
 ///
 /// ```
-/// use escrow_sdk::instructions::{CreateEscrow, InstructionBuilder};
+/// use milestone_escrow::instructions::{CreateEscrow, InstructionBuilder};
 /// # use solana_pubkey::Pubkey;
-/// # fn main() -> escrow_sdk::Result<()> {
+/// # fn main() -> milestone_escrow::Result<()> {
 /// let create = CreateEscrow {
 ///     buyer: Pubkey::new_unique(),
 ///     seller: Pubkey::new_unique(),

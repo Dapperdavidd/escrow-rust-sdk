@@ -1402,77 +1402,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "escrow-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "comfy-table",
- "escrow-sdk",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solana-keypair",
- "solana-pubkey 4.4.0",
- "solana-rpc-client",
- "solana-rpc-client-api",
- "solana-signature",
- "solana-signer",
- "tokio",
- "toml",
-]
-
-[[package]]
-name = "escrow-sdk"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "bs58",
- "hmac 0.12.1",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solana-account",
- "solana-commitment-config",
- "solana-compute-budget-interface",
- "solana-hash",
- "solana-instruction 4.0.0",
- "solana-instruction-error",
- "solana-message",
- "solana-pubkey 4.4.0",
- "solana-rpc-client",
- "solana-rpc-client-api",
- "solana-signature",
- "solana-signer",
- "solana-transaction",
- "solana-transaction-error",
- "solana-transaction-status-client-types",
- "thiserror 2.0.27",
- "tokio",
-]
-
-[[package]]
-name = "escrow-sdk-tests"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "escrow-sdk",
- "litesvm",
- "serde",
- "serde_json",
- "solana-account",
- "solana-clock 3.2.1",
- "solana-instruction 4.0.0",
- "solana-instruction-error",
- "solana-keypair",
- "solana-message",
- "solana-pubkey 4.4.0",
- "solana-signer",
- "solana-transaction",
- "solana-transaction-error",
-]
-
-[[package]]
 name = "feature-probe"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2368,6 +2297,77 @@ dependencies = [
  "keccak",
  "rand_core 0.6.4",
  "zeroize",
+]
+
+[[package]]
+name = "milestone-escrow"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "bs58",
+ "hmac 0.12.1",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solana-account",
+ "solana-commitment-config",
+ "solana-compute-budget-interface",
+ "solana-hash",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error",
+ "solana-message",
+ "solana-pubkey 4.4.0",
+ "solana-rpc-client",
+ "solana-rpc-client-api",
+ "solana-signature",
+ "solana-signer",
+ "solana-transaction",
+ "solana-transaction-error",
+ "solana-transaction-status-client-types",
+ "thiserror 2.0.27",
+ "tokio",
+]
+
+[[package]]
+name = "milestone-escrow-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "comfy-table",
+ "milestone-escrow",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solana-keypair",
+ "solana-pubkey 4.4.0",
+ "solana-rpc-client",
+ "solana-rpc-client-api",
+ "solana-signature",
+ "solana-signer",
+ "tokio",
+ "toml",
+]
+
+[[package]]
+name = "milestone-escrow-tests"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "litesvm",
+ "milestone-escrow",
+ "serde",
+ "serde_json",
+ "solana-account",
+ "solana-clock 3.2.1",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error",
+ "solana-keypair",
+ "solana-message",
+ "solana-pubkey 4.4.0",
+ "solana-signer",
+ "solana-transaction",
+ "solana-transaction-error",
 ]
 
 [[package]]

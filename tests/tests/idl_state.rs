@@ -7,14 +7,14 @@
 //! struct — `released` and `refunded`, say — is the failure mode this is here
 //! to catch, and nothing else would.
 
-use escrow_sdk::accounts::{Escrow, Milestone, MilestoneState};
-use escrow_sdk::events::{
+use milestone_escrow::accounts::{Escrow, Milestone, MilestoneState};
+use milestone_escrow::events::{
     DeliveryMarked, DisputeOpened, DisputeResolved, EscrowClosed, EscrowCreated, EscrowEvent,
     EscrowFunded, Event, MilestoneRefunded, MilestoneReleased, EVENT_CPI_TAG,
 };
-use escrow_sdk::{EscrowStatus, MAX_MILESTONES};
-use escrow_sdk_tests::encoded::Encoded;
-use escrow_sdk_tests::idl::Idl;
+use milestone_escrow::{EscrowStatus, MAX_MILESTONES};
+use milestone_escrow_tests::encoded::Encoded;
+use milestone_escrow_tests::idl::Idl;
 use solana_pubkey::Pubkey;
 
 /// A pubkey whose every byte is `seed`, so a field that ends up in the wrong

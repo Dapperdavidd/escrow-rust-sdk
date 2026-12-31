@@ -13,7 +13,7 @@ license = "Apache-2.0"
 repository = "https://github.com/Dapperdavidd/escrow-rust-sdk"
 
 [workspace.dependencies]
-escrow-sdk = { path = "crates/sdk", version = "0.1.0" }
+milestone-escrow = { path = "crates/sdk", version = "0.1.0" }
 
 # The SDK talks to the chain through the small single-purpose Solana crates
 # rather than `solana-sdk`, which pulls in the whole validator-side world. A

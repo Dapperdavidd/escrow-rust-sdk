@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 /// The newest supported one, because that is the build a new user would be
 /// talking to.
 pub fn default_version() -> &'static str {
-    escrow_sdk::program::SUPPORTED_PROGRAM_VERSIONS
+    milestone_escrow::program::SUPPORTED_PROGRAM_VERSIONS
         .last()
         .copied()
         .expect("the SDK supports at least one program version")

@@ -14,7 +14,7 @@ pub const USDC_DECIMALS: u8 = 6;
 /// Reads a decimal amount into base units.
 ///
 /// ```
-/// use escrow_sdk::amount;
+/// use milestone_escrow::amount;
 ///
 /// assert_eq!(amount::parse("25000", 6)?, 25_000_000_000);
 /// assert_eq!(amount::parse("0.000001", 6)?, 1);
@@ -22,7 +22,7 @@ pub const USDC_DECIMALS: u8 = 6;
 ///
 /// // More decimal places than the mint has is a typo, not something to round.
 /// assert!(amount::parse("1.0000001", 6).is_err());
-/// # Ok::<(), escrow_sdk::Error>(())
+/// # Ok::<(), milestone_escrow::Error>(())
 /// ```
 ///
 /// Underscores are allowed as digit separators, since `25_000` is how the
@@ -76,7 +76,7 @@ pub fn parse_usdc(input: &str) -> Result<u64> {
 /// without a decimal point at all, so round numbers read as round numbers.
 ///
 /// ```
-/// use escrow_sdk::amount;
+/// use milestone_escrow::amount;
 ///
 /// assert_eq!(amount::format(25_000_000_000, 6), "25000");
 /// assert_eq!(amount::format(1_500_000, 6), "1.5");

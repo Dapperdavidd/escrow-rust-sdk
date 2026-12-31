@@ -18,10 +18,10 @@
 //! # Where to start
 //!
 //! ```no_run
-//! use escrow_sdk::instructions::{CreateEscrow, InstructionBuilder};
-//! use escrow_sdk::pda;
+//! use milestone_escrow::instructions::{CreateEscrow, InstructionBuilder};
+//! use milestone_escrow::pda;
 //! # use solana_pubkey::Pubkey;
-//! # fn main() -> escrow_sdk::Result<()> {
+//! # fn main() -> milestone_escrow::Result<()> {
 //! # let (buyer, seller, arbiter, usdc) = (Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
 //! # let deadline = 0;
 //! let escrow_id = 42;

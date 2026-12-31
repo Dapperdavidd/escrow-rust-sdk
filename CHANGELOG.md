@@ -33,6 +33,9 @@ crates.io to be compatible with.
 
 ### Added
 
+- Apache-2.0 licence text, which the manifests had been declaring without
+  shipping. The crate names are `milestone-escrow` for the library and
+  `milestone-escrow-cli` for the binary, which is still installed as `escrow`.
 - The library: `pda`, `instructions`, `accounts`, `events`, `error`, `program`,
   `token` and `amount`. One builder per program instruction, typed account and
   event decoding with discriminator checks, the program's eighteen errors as a

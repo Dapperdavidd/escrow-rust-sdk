@@ -113,9 +113,9 @@ impl DealFile {
             "a deal needs at least one milestone"
         );
         anyhow::ensure!(
-            self.milestones.len() <= escrow_sdk::MAX_MILESTONES,
+            self.milestones.len() <= milestone_escrow::MAX_MILESTONES,
             "a deal can have at most {} milestones, this one has {}",
-            escrow_sdk::MAX_MILESTONES,
+            milestone_escrow::MAX_MILESTONES,
             self.milestones.len()
         );
         Ok(())

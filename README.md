@@ -31,8 +31,8 @@ The SDK does not depend on the program's source. It works from the program's pub
 ## Example
 
 ```rust
-use escrow_sdk::instructions::{CreateEscrow, InstructionBuilder, Release};
-use escrow_sdk::{amount, pda};
+use milestone_escrow::instructions::{CreateEscrow, InstructionBuilder, Release};
+use milestone_escrow::{amount, pda};
 
 let escrow_id = 42;
 let (escrow, _bump) = pda::escrow_address(&buyer, escrow_id);

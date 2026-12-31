@@ -6,10 +6,10 @@
 //! own repo proves that, but that the instructions this SDK produces are ones
 //! the program accepts and acts on.
 
-use escrow_sdk::instructions::InstructionBuilder;
-use escrow_sdk::{pda, token, Escrow};
 use litesvm::types::{FailedTransactionMetadata, TransactionMetadata, TransactionResult};
 use litesvm::LiteSVM;
+use milestone_escrow::instructions::InstructionBuilder;
+use milestone_escrow::{pda, token, Escrow};
 use solana_account::Account;
 use solana_clock::Clock;
 use solana_instruction::Instruction;
@@ -71,7 +71,7 @@ impl World {
     /// A world running one particular program release.
     pub fn with_program_version(version: &str) -> Self {
         let mut svm = LiteSVM::new();
-        svm.add_program(escrow_sdk::PROGRAM_ID, &program_binary::load(version))
+        svm.add_program(milestone_escrow::PROGRAM_ID, &program_binary::load(version))
             .unwrap_or_else(|error| {
                 panic!("LiteSVM would not load the {version} program binary: {error:?}")
             });
@@ -311,22 +311,24 @@ impl Default for World {
 /// each one is equivalent and shorter: an event has to carry Anchor's CPI tag
 /// and then one of eight known discriminators, which no token instruction
 /// does.
-pub fn events(meta: &TransactionMetadata) -> Vec<escrow_sdk::EscrowEvent> {
+pub fn events(meta: &TransactionMetadata) -> Vec<milestone_escrow::EscrowEvent> {
     meta.inner_instructions
         .iter()
         .flatten()
-        .filter_map(|inner| escrow_sdk::EscrowEvent::try_decode(&inner.instruction.data))
+        .filter_map(|inner| milestone_escrow::EscrowEvent::try_decode(&inner.instruction.data))
         .collect()
 }
 
 /// The escrow error a failed transaction carries, if it carries one.
-pub fn error_code(failure: &FailedTransactionMetadata) -> Option<escrow_sdk::EscrowErrorCode> {
+pub fn error_code(
+    failure: &FailedTransactionMetadata,
+) -> Option<milestone_escrow::EscrowErrorCode> {
     match failure.err {
         TransactionError::InstructionError(_, ref error) => {
             let InstructionError::Custom(code) = error else {
                 return None;
             };
-            escrow_sdk::EscrowErrorCode::from_code(*code)
+            milestone_escrow::EscrowErrorCode::from_code(*code)
         }
         _ => None,
     }
@@ -346,7 +348,7 @@ pub fn describe(failure: &FailedTransactionMetadata) -> String {
 /// instructions have several ways to be refused, and a test that only asserts
 /// "this did not work" passes when the program refuses it for the wrong reason.
 #[track_caller]
-pub fn assert_error(result: TransactionResult, expected: escrow_sdk::EscrowErrorCode) {
+pub fn assert_error(result: TransactionResult, expected: milestone_escrow::EscrowErrorCode) {
     match result {
         Ok(_) => panic!("expected {} but the transaction succeeded", expected.name()),
         Err(failure) => {
