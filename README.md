@@ -2,7 +2,27 @@
 
 A Rust SDK and CLI for the [escrow program](https://github.com/Dapperdavidd/escrow-program). Create, fund, release and read escrows on Solana without touching raw account layouts.
 
-> **Status:** in development. The library is written and tested — instruction builders, account and event decoding, typed errors — and runs against the real compiled program in CI. The async client and the CLI are next. See the [roadmap](#roadmap).
+[![crates.io](https://img.shields.io/crates/v/milestone-escrow.svg)](https://crates.io/crates/milestone-escrow)
+[![docs.rs](https://docs.rs/milestone-escrow/badge.svg)](https://docs.rs/milestone-escrow)
+[![Apache-2.0](https://img.shields.io/crates/l/milestone-escrow.svg)](LICENSE)
+
+> **Status:** released. `0.1.0` is on crates.io, tested in CI against the binary published with [program v0.1.0](https://github.com/Dapperdavidd/escrow-program/releases/tag/v0.1.0), and [run through a full deal on devnet](#on-devnet) — dispute included.
+
+## Install
+
+```toml
+[dependencies]
+milestone-escrow = "0.1"                                    # builders and decoding
+milestone-escrow = { version = "0.1", features = ["client"] } # and an async RPC client
+```
+
+The builders, PDAs, decoding and errors are the default and take no runtime. `client` adds the async RPC client, and `webhook` adds signature checking for the payments indexer. The library needs Rust 1.89; `client` needs 1.97.1, because the RPC stack tracks the validator's toolchain.
+
+The CLI is a separate crate so the library does not carry it:
+
+```sh
+cargo install milestone-escrow-cli   # installs the `escrow` binary
+```
 
 ## What's in here
 
@@ -200,7 +220,7 @@ CHANGELOG.md
       through devnet, dispute included. The three time-gated commands
       (`claim`, `cancel`, `refund`) are covered in LiteSVM only, since devnet
       has no clock to warp
-- [ ] **M4. Publish:** docs, runnable examples, compatibility table, crates published to crates.io
+- [x] **M4. Publish:** docs, runnable examples, compatibility table, and both crates on crates.io
 - [x] **M5. Indexer link:** `webhook` module verifying the indexer's HMAC signatures, with a runnable example handler
 
 ## Built with

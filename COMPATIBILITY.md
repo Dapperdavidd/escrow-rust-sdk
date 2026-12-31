@@ -15,7 +15,7 @@ runtime, and a test fails if the two disagree.
 
 | SDK version | Program versions | Notes |
 | --- | --- | --- |
-| _unreleased_ | 0.1.0 | The program's first tagged release, deployed to devnet at `HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`. Its `escrow.so` has sha256 `7a07c9b7deb3d7668a6105ef9be48371f860300e8c60133118e1c9be0aa088a8` and the IDL published with it is byte-identical to `idl/escrow-0.1.0.json`. Read [On reproducibility](#on-reproducibility) before treating that binary as the deployed bytecode. |
+| 0.1.0 | 0.1.0 | The program's first tagged release, deployed to devnet at `HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`. Its `escrow.so` has sha256 `7a07c9b7deb3d7668a6105ef9be48371f860300e8c60133118e1c9be0aa088a8` and the IDL published with it is byte-identical to `idl/escrow-0.1.0.json`. Read [On reproducibility](#on-reproducibility) before treating that binary as the deployed bytecode. |
 
 ## How a new program release gets here
 

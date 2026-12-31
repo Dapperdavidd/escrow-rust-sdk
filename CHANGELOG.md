@@ -27,9 +27,18 @@ version added to the supported list, and a new variant on an enum marked
 
 ## [Unreleased]
 
-Nothing is published yet. The program has no tagged release either, so there is
-no deployed program to be compatible with and no version of this crate on
-crates.io to be compatible with.
+Nothing yet.
+
+## [0.1.0] - 2026-12-31
+
+First release, published as [`milestone-escrow`][crate] with the CLI as
+[`milestone-escrow-cli`][cli]. Tested against program
+[v0.1.0](https://github.com/Dapperdavidd/escrow-program/releases/tag/v0.1.0),
+which is deployed to devnet at
+`HRzHDTzf8JGePsqPWykkMzRSP1W7HxC9sqQaLM8Y4Rcb`.
+
+[crate]: https://crates.io/crates/milestone-escrow
+[cli]: https://crates.io/crates/milestone-escrow-cli
 
 ### Added
 
@@ -97,8 +106,11 @@ crates.io to be compatible with.
 
 ### Known gaps
 
-- Neither workflow has run yet. The release notification needs a secret on the
-  program repo's side and a merged listener on this one.
+- The release-notification workflow has not run. It needs the
+  `SDK_DISPATCH_TOKEN` secret on the program repo's side; without it a program
+  release still publishes and this repo has to be pointed at it by hand. CI
+  itself has run green, including fetching and testing against the published
+  program release.
 - `EscrowClient` is covered by unit tests of its pure parts — the compute budget
   instructions it prepends, and the error mapping, which is most of its value.
   Its network paths are not covered by anything automated yet; that wants a
